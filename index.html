@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 Laura's Film-Finder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 183, 77, 0.1) 0%, transparent 70%);
+            animation: sparkle 10s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes sparkle {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            text-align: center;
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: rainbow 5s ease infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2d3436;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .question-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 15px;
+            animation: bounce 2s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border: 3px solid transparent;
+            border-radius: 20px;
+            padding: 20px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #2d3436;
+        }
+
+        .option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .option-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            background-size: 300% 100%;
+            animation: progressGradient 3s ease infinite;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        @keyframes progressGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back {
+            background: #dfe6e9;
+            color: #636e72;
+        }
+
+        .btn-back:hover {
+            background: #b2bec3;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-next:disabled {
+            background: #dfe6e9;
+            color: #b2bec3;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Results Section */
+        .results {
+            display: none;
+            text-align: center;
+        }
+
+        .results.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .results-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: #2d3436;
+            margin-bottom: 30px;
+        }
+
+        .movie-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .movie-card {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .movie-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+        }
+
+        .movie-card.short::before {
+            background: linear-gradient(90deg, #00b894, #00cec9);
+        }
+
+        .movie-card.long::before {
+            background: linear-gradient(90deg, #e17055, #d63031);
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .movie-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .movie-card.short .movie-badge {
+            background: linear-gradient(90deg, #00b894, #00cec9);
+            color: white;
+        }
+
+        .movie-card.long .movie-badge {
+            background: linear-gradient(90deg, #e17055, #d63031);
+            color: white;
+        }
+
+        .movie-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.4rem;
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        .movie-year {
+            color: #636e72;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .movie-duration {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            color: #636e72;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .movie-genre {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            color: #666;
+            margin: 3px;
+        }
+
+        .movie-description {
+            margin-top: 15px;
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #ff9ff3 0%, #f368e0 100%);
+            color: white;
+            margin-top: 20px;
+        }
+
+        .btn-restart:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(243, 104, 224, 0.5);
+        }
+
+        /* Floating emojis */
+        .floating-emojis {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 15s ease-in-out infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Text input for similar movies */
+        .text-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 3px solid #dfe6e9;
+            border-radius: 15px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .text-input::placeholder {
+            color: #b2bec3;
+        }
+
+        /* Loading animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            color: #667eea;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f0f0f0;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .movie-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-emojis" id="floatingEmojis"></div>
+
+    <div class="container">
+        <h1>🎬 Laura's Film-Finder</h1>
+        <p class="subtitle">Finde deinen perfekten Film für heute Abend!</p>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress" style="width: 0%"></div>
+        </div>
+
+        <!-- Question 1: Genre -->
+        <div class="question-container active" data-step="1">
+            <div class="question-icon">🎭</div>
+            <p class="question">Welches Genre spricht dich heute an?</p>
+            <div class="options" data-question="genre">
+                <div class="option" data-value="action">
+                    <span class="option-icon">💥</span>
+                    Action
+                </div>
+                <div class="option" data-value="comedy">
+                    <span class="option-icon">😂</span>
+                    Komödie
+                </div>
+                <div class="option" data-value="drama">
+                    <span class="option-icon">🎭</span>
+                    Drama
+                </div>
+                <div class="option" data-value="horror">
+                    <span class="option-icon">👻</span>
+                    Horror
+                </div>
+                <div class="option" data-value="romance">
+                    <span class="option-icon">💕</span>
+                    Romantik
+                </div>
+                <div class="option" data-value="scifi">
+                    <span class="option-icon">🚀</span>
+                    Sci-Fi
+                </div>
+                <div class="option" data-value="thriller">
+                    <span class="option-icon">🔪</span>
+                    Thriller
+                </div>
+                <div class="option" data-value="animation">
+                    <span class="option-icon">🎨</span>
+                    Animation
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <div></div>
+                <button class="btn btn-next" disabled>Weiter ➜</button>
+            </div>
+        </div>
+
+        <!-- Question 2: Mood -->
+        <div class="question-container" data-step="2">
+            <div class="question-icon">🌈</div>
+            <p class="question">In welcher Stimmung bist du gerade?</p>
+            <div class="options" data-question="mood">
+                <div class="option" data-value="happy">
+                    <span class="option-icon">😊</span>
+                    Fröhlich
+                </div>
+                <div class="option" data-value="relaxed">
+                    <span class="option-icon">😌</span>
+                    Entspannt
+                </div>
+                <div class="option" data-value="excited">
+                    <span class="option-icon">🤩</span>
+                    Aufgeregt
+                </div>
+                <div class="option" data-value="thoughtful">
+                    <span class="option-icon">🤔</span>
+                    Nachdenklich
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-back">← Zurück</button>
+                <button class="btn btn-next" disabled>Weiter ➜</button>
+            </div>
+        </div>
+
+        <!-- Question 3: Similar Movie -->
+        <div class="question-container" data-step="3">
+            <div class="question-icon">🎥</div>
+            <p class="question">Gibt es einen Film, den du liebst und der als Inspiration dienen soll?</p>
+            <input type="text" class="text-input" id="similarMovie" placeholder="z.B. Inception, The Dark Knight, Titanic..." data-question="similar">
+            <p style="color: #999; font-size: 0.9rem; margin-top: 10px; text-align: center;">Optional - du kannst auch überspringen</p>
+            <div class="nav-buttons">
+                <button class="btn btn-back">← Zurück</button>
+                <button class="btn btn-next">Weiter ➜</button>
+            </div>
+        </div>
+
+        <!-- Question 4: Company -->
+        <div class="question-container" data-step="4">
+            <div class="question-icon">👥</div>
+            <p class="question">Mit wem schaust du heute?</p>
+            <div class="options" data-question="company">
+                <div class="option" data-value="alone">
+                    <span class="option-icon">🧘</span>
+                    Alleine
+                </div>
+                <div class="option" data-value="partner">
+                    <span class="option-icon">💑</span>
+                    Partner/in
+                </div>
+                <div class="option" data-value="friends">
+                    <span class="option-icon">👯</span>
+                    Freunde
+                </div>
+                <div class="option" data-value="family">
+                    <span class="option-icon">👨‍👩‍👧‍👦</span>
+                    Familie
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-back">← Zurück</button>
+                <button class="btn btn-next" disabled>Weiter ➜</button>
+            </div>
+        </div>
+
+        <!-- Question 5: Era -->
+        <div class="question-container" data-step="5">
+            <div class="question-icon">📅</div>
+            <p class="question">Aus welcher Ära soll der Film stammen?</p>
+            <div class="options" data-question="era">
+                <div class="option" data-value="classic">
+                    <span class="option-icon">🎞️</span>
+                    Klassiker (vor 2000)
+                </div>
+                <div class="option" data-value="modern">
+                    <span class="option-icon">🎬</span>
+                    Modern (2000-2015)
+                </div>
+                <div class="option" data-value="recent">
+                    <span class="option-icon">✨</span>
+                    Aktuell (2015+)
+                </div>
+                <div class="option" data-value="any">
+                    <span class="option-icon">🎲</span>
+                    Egal!
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-back">← Zurück</button>
+                <button class="btn btn-next" disabled>Weiter ➜</button>
+            </div>
+        </div>
+
+        <!-- Question 6: Time Available -->
+        <div class="question-container" data-step="6">
+            <div class="question-icon">⏰</div>
+            <p class="question">Wie viel Zeit hast du heute Abend?</p>
+            <div class="options" data-question="time">
+                <div class="option" data-value="short">
+                    <span class="option-icon">⚡</span>
+                    Wenig (< 100 Min)
+                </div>
+                <div class="option" data-value="medium">
+                    <span class="option-icon">☕</span>
+                    Normal (100-130 Min)
+                </div>
+                <div class="option" data-value="long">
+                    <span class="option-icon">🍿</span>
+                    Viel (130+ Min)
+                </div>
+                <div class="option" data-value="unlimited">
+                    <span class="option-icon">♾️</span>
+                    Unbegrenzt!
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-back">← Zurück</button>
+                <button class="btn btn-next" disabled>Film finden! 🎬</button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p class="loading-text">🔮 Durchsuche die Filmwelt...</p>
+        </div>
+
+        <!-- Results -->
+        <div class="results" id="results">
+            <h2 class="results-title">🎉 Deine Filmempfehlungen!</h2>
+            <div class="movie-cards" id="movieCards">
+                <!-- Movies will be inserted here -->
+            </div>
+            <button class="btn btn-restart" onclick="restart()">🔄 Nochmal von vorne</button>
+        </div>
+    </div>
+
+    <script>
+        // Movie Database
+        const movies = {
+            action: {
+                short: [
+                    { title: "John Wick", year: 2014, duration: 101, description: "Ein Ex-Auftragskiller rächt den Tod seines Hundes in atemberaubenden Action-Sequenzen.", era: "modern" },
+                    { title: "Mad Max: Fury Road", year: 2015, duration: 120, description: "Adrenalingeladene Verfolgungsjagd durch eine postapokalyptische Wüste.", era: "recent" },
+                    { title: "Die Hard", year: 1988, duration: 132, description: "Ein Cop gegen Terroristen im Wolkenkratzer - der Actionfilm-Klassiker.", era: "classic" },
+                    { title: "The Raid", year: 2011, duration: 101, description: "Brutal intensive Martial-Arts-Action in einem Hochhaus voller Gangster.", era: "modern" },
+                    { title: "Atomic Blonde", year: 2017, duration: 115, description: "Stylische Spionage-Action im geteilten Berlin mit Charlize Theron.", era: "recent" }
+                ],
+                long: [
+                    { title: "The Dark Knight", year: 2008, duration: 152, description: "Batman gegen den Joker - ein episches Meisterwerk der Superhelden-Filme.", era: "modern" },
+                    { title: "Gladiator", year: 2000, duration: 155, description: "Ein römischer General wird zum Sklaven und kämpft sich zurück zur Ehre.", era: "modern" },
+                    { title: "Top Gun: Maverick", year: 2022, duration: 130, description: "Tom Cruise kehrt als legendärer Pilot zurück - absolutes Kinohighlight!", era: "recent" },
+                    { title: "Mission: Impossible - Fallout", year: 2018, duration: 147, description: "Atemberaubende Stunts und nicht enden wollende Spannung.", era: "recent" },
+                    { title: "Braveheart", year: 1995, duration: 178, description: "William Wallaces epischer Kampf für Schottlands Freiheit.", era: "classic" }
+                ]
+            },
+            comedy: {
+                short: [
+                    { title: "The Grand Budapest Hotel", year: 2014, duration: 99, description: "Wes Andersons visuell atemberaubende Komödie über einen legendären Concierge.", era: "modern" },
+                    { title: "Superbad", year: 2007, duration: 113, description: "Zwei Teenager versuchen vor dem Schulabschluss noch zu feiern - urkomisch!", era: "modern" },
+                    { title: "Ferris Bueller's Day Off", year: 1986, duration: 103, description: "Ein legendärer Schulschwänzer genießt den perfekten freien Tag.", era: "classic" },
+                    { title: "Game Night", year: 2018, duration: 100, description: "Ein Spieleabend eskaliert zu einem echten Krimi - clever und lustig.", era: "recent" },
+                    { title: "Shaun of the Dead", year: 2004, duration: 99, description: "Die perfekte Mischung aus Zombie-Horror und britischer Komödie.", era: "modern" }
+                ],
+                long: [
+                    { title: "The Wolf of Wall Street", year: 2013, duration: 180, description: "DiCaprios wilde Fahrt durch die Exzesse der Finanzwelt.", era: "modern" },
+                    { title: "Once Upon a Time in Hollywood", year: 2019, duration: 161, description: "Tarantinos Liebeserklärung an das Hollywood der 60er Jahre.", era: "recent" },
+                    { title: "Knives Out", year: 2019, duration: 130, description: "Ein cleverer Krimi mit schwarzem Humor und Starbesetzung.", era: "recent" },
+                    { title: "The Big Lebowski", year: 1998, duration: 117, description: "Der Dude und seine absurden Abenteuer - ein Kultfilm!", era: "classic" },
+                    { title: "Forrest Gump", year: 1994, duration: 142, description: "Eine herzerwärmende Reise durch die amerikanische Geschichte.", era: "classic" }
+                ]
+            },
+            drama: {
+                short: [
+                    { title: "Whiplash", year: 2014, duration: 107, description: "Ein junger Schlagzeuger und sein gnadenloser Lehrer - intensiv und mitreißend.", era: "modern" },
+                    { title: "Marriage Story", year: 2019, duration: 137, description: "Eine emotional aufwühlende Geschichte über Liebe und Trennung.", era: "recent" },
+                    { title: "Good Will Hunting", year: 1997, duration: 126, description: "Ein mathematisches Genie findet seinen Weg mit Hilfe eines Therapeuten.", era: "classic" },
+                    { title: "The Pursuit of Happyness", year: 2006, duration: 117, description: "Eine inspirierende wahre Geschichte über Durchhaltevermögen.", era: "modern" },
+                    { title: "Lady Bird", year: 2017, duration: 94, description: "Coming-of-Age über eine Teenagerin und ihre komplizierte Mutter-Beziehung.", era: "recent" }
+                ],
+                long: [
+                    { title: "The Shawshank Redemption", year: 1994, duration: 142, description: "Die Geschichte einer unwahrscheinlichen Freundschaft im Gefängnis - zeitlos.", era: "classic" },
+                    { title: "Schindler's List", year: 1993, duration: 195, description: "Spielbergs Meisterwerk über einen Mann, der Leben rettete.", era: "classic" },
+                    { title: "The Godfather", year: 1972, duration: 175, description: "Das Epos über die Corleone-Familie - einer der besten Filme aller Zeiten.", era: "classic" },
+                    { title: "Oppenheimer", year: 2023, duration: 180, description: "Nolans visuell beeindruckendes Portrait des Vaters der Atombombe.", era: "recent" },
+                    { title: "12 Years a Slave", year: 2013, duration: 134, description: "Die erschütternde wahre Geschichte eines freien Mannes in Sklaverei.", era: "modern" }
+                ]
+            },
+            horror: {
+                short: [
+                    { title: "A Quiet Place", year: 2018, duration: 90, description: "Überlebe in völliger Stille - innovativ und spannend.", era: "recent" },
+                    { title: "Get Out", year: 2017, duration: 104, description: "Ein Besuch bei den Schwiegereltern wird zum Albtraum - clever und gruselig.", era: "recent" },
+                    { title: "The Conjuring", year: 2013, duration: 112, description: "Klassischer Spukhaus-Horror basierend auf wahren Begebenheiten.", era: "modern" },
+                    { title: "Halloween", year: 1978, duration: 91, description: "Der Slasher-Klassiker, der ein ganzes Genre definierte.", era: "classic" },
+                    { title: "The Babadook", year: 2014, duration: 94, description: "Psychologischer Horror über Trauer und Mutterschaft.", era: "modern" }
+                ],
+                long: [
+                    { title: "Hereditary", year: 2018, duration: 127, description: "Verstörender Familien-Horror, der unter die Haut geht.", era: "recent" },
+                    { title: "The Shining", year: 1980, duration: 146, description: "Kubricks Meisterwerk mit Jack Nicholson - ikonisch!", era: "classic" },
+                    { title: "It", year: 2017, duration: 135, description: "Stephen Kings Horrorclown terrorisiert eine Kleinstadt.", era: "recent" },
+                    { title: "Midsommar", year: 2019, duration: 148, description: "Folk-Horror in der skandinavischen Sonne - verstörend schön.", era: "recent" },
+                    { title: "The Exorcist", year: 1973, duration: 122, description: "Der Besessenenfilm, der Generationen geprägt hat.", era: "classic" }
+                ]
+            },
+            romance: {
+                short: [
+                    { title: "Before Sunrise", year: 1995, duration: 101, description: "Zwei Fremde verbringen eine magische Nacht in Wien.", era: "classic" },
+                    { title: "Crazy Rich Asians", year: 2018, duration: 120, description: "Rom-Com meets glamouröse Singapur-Elite - mitreißend!", era: "recent" },
+                    { title: "The Notebook", year: 2004, duration: 123, description: "Eine zeitlose Liebesgeschichte über alle Hindernisse hinweg.", era: "modern" },
+                    { title: "500 Days of Summer", year: 2009, duration: 95, description: "Eine unkonventionelle Liebesgeschichte - mal anders erzählt.", era: "modern" },
+                    { title: "About Time", year: 2013, duration: 123, description: "Zeitreise trifft auf Romantik - herzerwärmend und lustig.", era: "modern" }
+                ],
+                long: [
+                    { title: "Titanic", year: 1997, duration: 194, description: "Das epische Liebesdrama auf dem zum Untergang verurteilten Schiff.", era: "classic" },
+                    { title: "La La Land", year: 2016, duration: 128, description: "Ein modernes Musical über Träume und Liebe in Los Angeles.", era: "recent" },
+                    { title: "Pride & Prejudice", year: 2005, duration: 129, description: "Jane Austens Klassiker wunderschön verfilmt.", era: "modern" },
+                    { title: "The English Patient", year: 1996, duration: 162, description: "Ein Epos über verbotene Liebe im Zweiten Weltkrieg.", era: "classic" },
+                    { title: "A Star Is Born", year: 2018, duration: 136, description: "Lady Gaga und Bradley Cooper in einer bewegenden Liebesgeschichte.", era: "recent" }
+                ]
+            },
+            scifi: {
+                short: [
+                    { title: "Arrival", year: 2016, duration: 116, description: "Eine Linguistin versucht mit Aliens zu kommunizieren - intelligent und bewegend.", era: "recent" },
+                    { title: "Ex Machina", year: 2014, duration: 108, description: "Ein Programmierer testet eine KI - spannend und philosophisch.", era: "modern" },
+                    { title: "District 9", year: 2009, duration: 112, description: "Aliens als Flüchtlinge in Südafrika - originell und packend.", era: "modern" },
+                    { title: "The Matrix", year: 1999, duration: 136, description: "Die Realität ist nicht das, was sie scheint - revolutionär!", era: "classic" },
+                    { title: "Edge of Tomorrow", year: 2014, duration: 113, description: "Stirb, lerne, wiederhole - Tom Cruise in einer Zeitschleife.", era: "modern" }
+                ],
+                long: [
+                    { title: "Interstellar", year: 2014, duration: 169, description: "Nolans Reise durch Raum und Zeit - visuell atemberaubend.", era: "modern" },
+                    { title: "Inception", year: 2010, duration: 148, description: "Träume in Träumen in Träumen - mind-bending!", era: "modern" },
+                    { title: "Dune", year: 2021, duration: 155, description: "Denis Villeneuves epische Adaption des Sci-Fi-Klassikers.", era: "recent" },
+                    { title: "Blade Runner 2049", year: 2017, duration: 164, description: "Visuell überwältigend und philosophisch tiefgründig.", era: "recent" },
+                    { title: "2001: A Space Odyssey", year: 1968, duration: 149, description: "Kubricks visionäres Meisterwerk - zeitlos.", era: "classic" }
+                ]
+            },
+            thriller: {
+                short: [
+                    { title: "Parasite", year: 2019, duration: 132, description: "Bong Joon-hos Oscar-Gewinner über Klassenunterschiede - genial!", era: "recent" },
+                    { title: "Gone Girl", year: 2014, duration: 149, description: "Eine Ehe mit dunklen Geheimnissen - packend bis zum Schluss.", era: "modern" },
+                    { title: "Se7en", year: 1995, duration: 127, description: "Zwei Detektive jagen einen Serienmörder - düster und spannend.", era: "classic" },
+                    { title: "The Silence of the Lambs", year: 1991, duration: 118, description: "Clarice Starling und Hannibal Lecter - ein Klassiker!", era: "classic" },
+                    { title: "Nightcrawler", year: 2014, duration: 117, description: "Jake Gyllenhaal als besessener Kameramann - verstörend gut.", era: "modern" }
+                ],
+                long: [
+                    { title: "Zodiac", year: 2007, duration: 157, description: "Die wahre Geschichte der Jagd auf den Zodiac-Killer.", era: "modern" },
+                    { title: "The Departed", year: 2006, duration: 151, description: "Scorseses Gangster-Thriller mit Starbesetzung.", era: "modern" },
+                    { title: "Sicario", year: 2015, duration: 121, description: "Der brutale Drogenkrieg an der Grenze - intensiv!", era: "recent" },
+                    { title: "No Country for Old Men", year: 2007, duration: 122, description: "Die Coen-Brüder liefern einen unvergesslichen Thriller.", era: "modern" },
+                    { title: "Prisoners", year: 2013, duration: 153, description: "Ein Vater sucht verzweifelt seine entführte Tochter.", era: "modern" }
+                ]
+            },
+            animation: {
+                short: [
+                    { title: "Spider-Man: Into the Spider-Verse", year: 2018, duration: 117, description: "Visuell revolutionär und emotional mitreißend!", era: "recent" },
+                    { title: "Coco", year: 2017, duration: 105, description: "Pixars Reise ins Reich der Toten - wunderschön!", era: "recent" },
+                    { title: "Spirited Away", year: 2001, duration: 125, description: "Miyazakis Meisterwerk über ein Mädchen in einer magischen Welt.", era: "modern" },
+                    { title: "The Lion King", year: 1994, duration: 88, description: "Disneys zeitloser Klassiker über Simbas Reise.", era: "classic" },
+                    { title: "WALL-E", year: 2008, duration: 98, description: "Ein kleiner Roboter rettet die Menschheit - herzerwärmend!", era: "modern" }
+                ],
+                long: [
+                    { title: "Your Name", year: 2016, duration: 112, description: "Japanisches Anime-Meisterwerk über Körpertausch und Schicksal.", era: "recent" },
+                    { title: "Princess Mononoke", year: 1997, duration: 134, description: "Miyazakis episches Umwelt-Epos - atemberaubend!", era: "classic" },
+                    { title: "Toy Story 4", year: 2019, duration: 100, description: "Das emotionale Finale der Spielzeug-Saga.", era: "recent" },
+                    { title: "Finding Nemo", year: 2003, duration: 100, description: "Ein Clownfisch sucht seinen Sohn - Pixar at its best!", era: "modern" },
+                    { title: "Howl's Moving Castle", year: 2004, duration: 119, description: "Magische Fantasy von Studio Ghibli.", era: "modern" }
+                ]
+            }
+        };
+
+        // State
+        let currentStep = 1;
+        const totalSteps = 6;
+        const answers = {};
+
+        // DOM Elements
+        const progress = document.getElementById('progress');
+        const questionContainers = document.querySelectorAll('.question-container');
+
+        // Initialize floating emojis
+        function createFloatingEmojis() {
+            const emojis = ['🎬', '🍿', '🎥', '🎭', '⭐', '🌟', '🎪', '🎨'];
+            const container = document.getElementById('floatingEmojis');
+
+            for (let i = 0; i < 15; i++) {
+                const emoji = document.createElement('span');
+                emoji.className = 'floating-emoji';
+                emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                emoji.style.left = Math.random() * 100 + '%';
+                emoji.style.animationDelay = Math.random() * 15 + 's';
+                emoji.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(emoji);
+            }
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progressPercent = ((currentStep - 1) / totalSteps) * 100;
+            progress.style.width = progressPercent + '%';
+        }
+
+        // Show specific step
+        function showStep(step) {
+            questionContainers.forEach(container => {
+                container.classList.remove('active');
+                if (parseInt(container.dataset.step) === step) {
+                    container.classList.add('active');
+                }
+            });
+            currentStep = step;
+            updateProgress();
+        }
+
+        // Handle option selection
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const parent = this.closest('.options');
+                const question = parent.dataset.question;
+
+                // Remove selected from siblings
+                parent.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+
+                // Add selected to clicked
+                this.classList.add('selected');
+
+                // Store answer
+                answers[question] = this.dataset.value;
+
+                // Enable next button
+                const container = this.closest('.question-container');
+                container.querySelector('.btn-next').disabled = false;
+            });
+        });
+
+        // Handle navigation
+        document.querySelectorAll('.btn-next').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (currentStep < totalSteps) {
+                    showStep(currentStep + 1);
+                } else {
+                    // Store similar movie input
+                    const similarInput = document.getElementById('similarMovie');
+                    if (similarInput.value.trim()) {
+                        answers.similar = similarInput.value.trim();
+                    }
+                    showResults();
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-back').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (currentStep > 1) {
+                    showStep(currentStep - 1);
+                }
+            });
+        });
+
+        // Get movie recommendations
+        function getRecommendations() {
+            const genre = answers.genre || 'action';
+            const genreMovies = movies[genre];
+
+            // Filter by era if not "any"
+            let shortMovies = [...genreMovies.short];
+            let longMovies = [...genreMovies.long];
+
+            if (answers.era && answers.era !== 'any') {
+                shortMovies = shortMovies.filter(m => m.era === answers.era);
+                longMovies = longMovies.filter(m => m.era === answers.era);
+
+                // If no matches, fall back to all
+                if (shortMovies.length === 0) shortMovies = [...genreMovies.short];
+                if (longMovies.length === 0) longMovies = [...genreMovies.long];
+            }
+
+            // Random selection
+            const shortMovie = shortMovies[Math.floor(Math.random() * shortMovies.length)];
+            const longMovie = longMovies[Math.floor(Math.random() * longMovies.length)];
+
+            return { short: shortMovie, long: longMovie };
+        }
+
+        // Show results
+        function showResults() {
+            // Hide all questions
+            questionContainers.forEach(container => container.classList.remove('active'));
+
+            // Show loading
+            const loading = document.getElementById('loading');
+            loading.classList.add('active');
+
+            // Simulate loading
+            setTimeout(() => {
+                loading.classList.remove('active');
+
+                const recommendations = getRecommendations();
+                const movieCards = document.getElementById('movieCards');
+
+                const genreLabels = {
+                    action: 'Action',
+                    comedy: 'Komödie',
+                    drama: 'Drama',
+                    horror: 'Horror',
+                    romance: 'Romantik',
+                    scifi: 'Sci-Fi',
+                    thriller: 'Thriller',
+                    animation: 'Animation'
+                };
+
+                movieCards.innerHTML = `
+                    <div class="movie-card short">
+                        <span class="movie-badge">⚡ Kurzer Film</span>
+                        <h3 class="movie-title">${recommendations.short.title}</h3>
+                        <p class="movie-year">${recommendations.short.year}</p>
+                        <p class="movie-duration">🕐 ${recommendations.short.duration} Minuten</p>
+                        <span class="movie-genre">${genreLabels[answers.genre]}</span>
+                        <p class="movie-description">${recommendations.short.description}</p>
+                    </div>
+                    <div class="movie-card long">
+                        <span class="movie-badge">🍿 Langer Film</span>
+                        <h3 class="movie-title">${recommendations.long.title}</h3>
+                        <p class="movie-year">${recommendations.long.year}</p>
+                        <p class="movie-duration">🕐 ${recommendations.long.duration} Minuten</p>
+                        <span class="movie-genre">${genreLabels[answers.genre]}</span>
+                        <p class="movie-description">${recommendations.long.description}</p>
+                    </div>
+                `;
+
+                // Show results
+                document.getElementById('results').classList.add('active');
+                progress.style.width = '100%';
+            }, 2000);
+        }
+
+        // Restart
+        function restart() {
+            // Reset state
+            currentStep = 1;
+            Object.keys(answers).forEach(key => delete answers[key]);
+
+            // Reset UI
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelectorAll('.btn-next').forEach(btn => btn.disabled = true);
+            document.getElementById('similarMovie').value = '';
+            document.getElementById('results').classList.remove('active');
+
+            // Show first step
+            showStep(1);
+        }
+
+        // Initialize
+        createFloatingEmojis();
+        updateProgress();
+    </script>
+</body>
+</html>
